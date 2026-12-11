@@ -1235,7 +1235,7 @@ def main():
         "--exclude-const",
         action="store_true",
         help="Exclude state point parameters, which are constant over the "
-        "complete project data space.",
+        "complete project workspace.",
     )
     parser_schema.add_argument(
         "-t",
@@ -1513,13 +1513,13 @@ def main():
     parser_import.add_argument(
         "--sync-interactive",
         action="store_true",
-        help="Synchronize the project with the origin data space interactively.",
+        help="Synchronize the project with the origin data interactively.",
     )
     parser_import.set_defaults(func=main_import)
 
     parser_export = subparsers.add_parser(
         "export",
-        description="""Export the project data space (or a subset) to a directory, a zipfile,
+        description="""Export the project workspace (or a subset) to a directory, a zipfile,
  or a tarball.""",
     )
     parser_export.add_argument(

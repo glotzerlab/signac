@@ -554,7 +554,7 @@ class Project:
                     # By elimination, len(matches) == 0
                     raise KeyError(id)
             elif not self._contains_job_id(id):
-                # id does not exist in the project data space
+                # id does not exist in the project workspace
                 raise KeyError(id)
             return Job(project=self, id_=id, directory_known=True)
 
@@ -601,7 +601,7 @@ class Project:
         return i
 
     def _contains_job_id(self, job_id):
-        """Determine whether a job id is in the project's data space.
+        """Determine whether a job id is in the project's workspace.
 
         Parameters
         ----------
@@ -620,7 +620,7 @@ class Project:
         return os.path.exists(os.sep.join((self.workspace, job_id)))
 
     def __contains__(self, job):
-        """Determine whether a job is in the project's data space.
+        """Determine whether a job is in the project's workspace.
 
         Parameters
         ----------
@@ -950,16 +950,16 @@ class Project:
         return statepoint
 
     def create_linked_view(self, prefix=None, job_ids=None, path=None):
-        """Create or update a persistent linked view of the selected data space.
+        """Create or update a persistent linked view of the workspace.
 
-        Similar to :meth:`~signac.Project.export_to`, this function expands the data space
+        Similar to :meth:`~signac.Project.export_to`, this function expands the workspace
         for the selected jobs, but instead of copying data will create symbolic links to the
         individual job directories. This is primarily useful for browsing through
-        the data space using a file-browser with human-interpretable directory paths.
+        the workspace using a file-browser with human-interpretable directory paths.
 
         By default, the paths of the view will be based on variable state point keys as part
         of the *implicit* schema of the selected jobs that we create the view for. For example,
-        creating a linked view for a data space with schema
+        creating a linked view for a workspace with schema
 
         .. code-block:: python
 
@@ -992,10 +992,10 @@ class Project:
         prefix : str, optional
             The path where the linked view will be created or updated (Default value = None).
         job_ids : iterable, optional
-            If None (the default), create the view for the complete data space,
+            If None (the default), create the view for the complete workspace,
             otherwise only for this iterable of job ids.
         path : str or callable, optional
-            The path (function) used to structure the linked data space (Default value = None).
+            The path (function) used to structure the linked view (Default value = None).
 
         Returns
         -------
@@ -1120,7 +1120,7 @@ class Project:
 
             project.find_jobs({'foo': 0}).export_to('foo_0.tar')
 
-        The ``path`` argument enables users to control how exactly the exported data space is to be
+        The ``path`` argument enables users to control how exactly the exported data is to be
         expanded. By default, the path-function will be based on the *implicit* schema of the
         exported jobs. For example, exporting jobs that all differ by a state point key *foo* with
         ``project.export_to('data/')``, the exported directory structure could look like this:
@@ -1158,7 +1158,7 @@ class Project:
         See Also
         --------
         :meth:`~signac.Project.import_from` :
-            Previously exported or non-signac data spaces can be imported.
+            Previously exported or non-signac data sets can be imported.
 
         :ref:`signac export <signac-cli-export>` :
             See signac export for the command line equivalent.
@@ -1171,7 +1171,7 @@ class Project:
             (`.tar.gz`), zip files (`.zip`), bzip2-compressed files (`.bz2`),
             and xz-compressed files (`.xz`).
         path : str or callable, optional
-            The path (function) used to structure the exported data space.
+            The path (function) used to structure the exported data.
             This argument must either be a callable which returns a path (str) as a function
             of `job`, a string where fields are replaced using the job-state point dictionary,
             or `False`, which means that we just use the job-id as path.
@@ -1191,10 +1191,10 @@ class Project:
         return self.find_jobs().export_to(target=target, path=path, copytree=copytree)
 
     def import_from(self, origin=None, schema=None, sync=None, copytree=None):
-        """Import the data space located at origin into this project.
+        """Import the data located at origin into this project.
 
-        This function will walk through the data space located at origin and will try to identify
-        data space paths that can be imported as a job workspace into this project.
+        This function will walk through the data located at origin and will try to identify
+        paths that can be imported as a job workspace into this project.
 
         The ``schema`` argument expects a function that takes a path argument and returns a state
         point dictionary. A default function is used when no argument is provided.
@@ -1209,7 +1209,7 @@ class Project:
 
         .. tip::
 
-            Use ``copytree=os.replace`` or ``copytree=shutil.move`` to move dataspaces on import
+            Use ``copytree=os.replace`` or ``copytree=shutil.move`` to move data sets on import
             instead of copying them.
 
             Warning: Imports can fail due to conflicts. Moving data instead of copying may
@@ -1217,7 +1217,7 @@ class Project:
 
         See Also
         --------
-        :meth:`~signac.Project.export_to` : Export the project data space.
+        :meth:`~signac.Project.export_to` : Export the project workspace.
 
         :ref:`signac import <signac-cli-import>` :
             See signac import for the command line equivalent.
@@ -1225,14 +1225,14 @@ class Project:
         Parameters
         ----------
         origin : str, optional
-            The path to the data space origin, which is to be imported. This may be a path to
+            The path to the data origin, which is to be imported. This may be a path to
             a directory, a zip file, or a tarball archive (Default value = None).
         schema : callable, optional
             An optional schema function, which is either a string or a function that accepts a
             path as its first and only argument and returns the corresponding state point as dict.
             (Default value = None).
         sync : bool or dict, optional
-            If ``True``, the project will be synchronized with the imported data space. If a
+            If ``True``, the project will be synchronized with the imported data. If a
             dict of keyword arguments is provided, the arguments will be used for
             :meth:`~signac.Project.sync` (Default value = None).
         copytree : callable, optional
@@ -1441,10 +1441,10 @@ class Project:
         """Update the state point cache on disk.
 
         This function updates a persistent state point cache, which is
-        stored in the project configuration directory. Most data space
+        stored in the project configuration directory. Most workspace
         operations, including iteration and filtering or selection are
         expected to be significantly faster after calling this function,
-        especially for large data spaces.
+        especially for large workspaces.
         """
         logger.info("Update cache...")
         start = time.time()
@@ -1502,7 +1502,7 @@ class Project:
         The temporary project is by default created within the parent project's
         workspace to ensure that they share the same file system. This is an example
         for how this method can be used for the import and synchronization of
-        external data spaces.
+        external data sets.
 
         .. code-block:: python
 
@@ -2101,7 +2101,7 @@ class JobsCursor:
         target : str
             A path to a directory or archive file to export to.
         path : str or callable
-            The path (function) used to structure the exported data space
+            The path (function) used to structure the exported data
             (Default value = None).
         copytree : callable, optional
             The function used for copying directory tree structures. Uses

@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 
 def create_linked_view(project, prefix=None, job_ids=None, path=None):
-    """Create or update a persistent linked view of the selected data space.
+    """Create or update a persistent linked view of the workspace.
 
     Parameters
     ----------
@@ -25,10 +25,10 @@ def create_linked_view(project, prefix=None, job_ids=None, path=None):
     prefix : str, optional
         The path where the linked view will be created or updated (Default value = None).
     job_ids : iterable, optional
-        If None (the default), create the view for the complete data space,
+        If None (the default), create the view for the complete workspace,
         otherwise only for this iterable of job ids.
     path : str or callable, optional
-        The path (function) used to structure the linked data space (Default value = None).
+        The path (function) used to structure the linked view (Default value = None).
 
     Returns
     -------
@@ -76,7 +76,7 @@ def create_linked_view(project, prefix=None, job_ids=None, path=None):
     for job in jobs:
         paths = os.path.join(path_function(job), "job")
         links[paths] = job.path
-    if not links:  # data space contains less than two elements
+    if not links:  # workspace contains less than two elements
         for job in project.find_jobs():
             links["./job"] = job.path
         assert len(links) < 2

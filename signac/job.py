@@ -179,7 +179,7 @@ class _StatePointDict(JSONAttrDict):
         Unlike normal JSONAttrDict objects, this class requires the ability to save
         on command. Moreover, this save must be conditional on whether or not a
         file is present to allow the user to observe state points in corrupted
-        data spaces and attempt to recover.
+        workspaces and attempt to recover.
 
         Parameters
         ----------
@@ -474,7 +474,7 @@ class Job:
 
             Use this function with caution! Resetting a job's state point
             may sometimes be necessary, but can possibly lead to incoherent
-            data spaces.
+            workspaces.
 
         Returns
         -------

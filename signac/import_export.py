@@ -322,7 +322,7 @@ def _export_jobs(jobs, path, copytree):
     jobs : iterable of :class:`~signac.job.Job`
         A sequence of jobs (instance of :class:`~signac.job.Job`).
     path : str or callable
-        The path (function) used to structure the exported data space.
+        The path (function) used to structure the exported data.
     copytree : callable
         The function used for copying directory tree structures.
 
@@ -367,7 +367,7 @@ def export_to_directory(jobs, target, path=None, copytree=None):
     target : str
         A path to a directory to export to. The directory can not already exist.
     path : str or callable, optional
-        The path (function) used to structure the exported data space (Default value = None).
+        The path (function) used to structure the exported data (Default value = None).
     copytree : callable, optional
         The function used for copying directory tree structures. Uses
         :func:`shutil.copytree` if ``None`` (Default value = None). The function
@@ -410,7 +410,7 @@ def export_to_tarfile(jobs, tarfile, path=None):
     tarfile : :class:`tarfile.TarFile`
         An instance of :class:`tarfile.TarFile`.
     path : str or callable, optional
-        The path (function) used to structure the exported data space (Default value = None).
+        The path (function) used to structure the exported data (Default value = None).
 
     Returns
     -------
@@ -431,7 +431,7 @@ def export_to_zipfile(jobs, zipfile, path=None):
     zipfile : :class:`zipfile.ZipFile`
         An instance of :class:`zipfile.ZipFile`.
     path : str or callable, optional
-        The path (function) used to structure the exported data space (Default value = None).
+        The path (function) used to structure the exported data (Default value = None).
 
     Returns
     -------
@@ -473,7 +473,7 @@ def export_jobs(jobs, target, path=None, copytree=None):
     target : str
         A path to a directory or archive file to export to.
     path : str or callable, optional
-        The path (function) used to structure the exported data space. (Default value = None)
+        The path (function) used to structure the exported data. (Default value = None)
     copytree : callable, optional
         The function used for copying directory tree structures. Uses
         :func:`shutil.copytree` if ``None`` (Default value = None). The function
@@ -702,7 +702,7 @@ def _with_consistency_check(schema_function, read_statepoint_file):
 
 
 def _crawl_directory_data_space(root, project, schema_function):
-    """Crawl the directory data space.
+    """Crawl the directory for data.
 
     Parameters
     ----------
@@ -731,7 +731,7 @@ def _crawl_directory_data_space(root, project, schema_function):
             job = project.open_job(sp)
             dst = job.path
             if os.path.realpath(path) == os.path.realpath(dst):
-                continue  # skip (already part of the data space)
+                continue  # skip (already part of the workspace)
             elif os.path.realpath(path).startswith(workspace_real_path):
                 continue  # skip (part of the project's workspace)
             yield path, job
@@ -790,7 +790,7 @@ class _CopyFromDirectoryExecutor:
 
 
 def _analyze_directory_for_import(root, project, schema):
-    """Prepare the data space located at the root directory for import into project.
+    """Prepare the data located at the root directory for import into project.
 
     Parameters
     ----------
@@ -855,7 +855,7 @@ def _analyze_directory_for_import(root, project, schema):
     else:
         raise TypeError("The schema variable must be None, callable, or a string.")
 
-    # Determine the data space mapping from directories at root to project jobs.
+    # Determine the mapping from directories at root to project jobs.
     jobs = set()
     for src, job in _crawl_directory_data_space(root, project, schema_function):
         if job in jobs:
@@ -1172,7 +1172,7 @@ def _analyze_tarfile_for_import(tarfile, project, schema, tmpdir):
 
 @contextmanager
 def _prepare_import_into_project(origin, project, schema=None):
-    """Prepare the data space at origin for import into project with the given schema function.
+    """Prepare the data at origin for import into project with the given schema function.
 
     Parameters
     ----------
@@ -1217,10 +1217,10 @@ def _prepare_import_into_project(origin, project, schema=None):
 
 
 def import_into_project(origin, project, schema=None, copytree=None):
-    """Import the data space located at origin into project.
+    """Import the data located at origin into project.
 
-    This function will walk through the data space located at origin and try to identify
-    data space paths that can be imported as a job workspace into project.
+    This function will walk through the data located at origin and try to identify
+    paths that can be imported as a job workspace into project.
 
     The default schema function will simply look for state point files -- usually named
     ``signac_statepoint.json`` -- and then import all data located within that path into the job
@@ -1233,7 +1233,7 @@ def import_into_project(origin, project, schema=None, copytree=None):
 
     .. tip::
 
-        Use ``copytree=os.replace`` or ``copytree=shutil.move`` to move dataspaces on import
+        Use ``copytree=os.replace`` or ``copytree=shutil.move`` to move data sets on import
         instead of copying them.
 
         Warning: Imports can fail due to conflicts. Moving data instead of copying may
@@ -1242,7 +1242,7 @@ def import_into_project(origin, project, schema=None, copytree=None):
     Parameters
     ----------
     origin : str
-        The path to the data space origin, which is to be imported. This may be a path to
+        The path to the data origin, which is to be imported. This may be a path to
         a directory, a zipfile, or a tarball archive.
     project : :class:`~signac.Project`
         The project to import the data into.
